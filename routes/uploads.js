@@ -135,7 +135,6 @@ router.post('/excel', uploadExcel.single('file')
                     })
                     await newInventory.save({ session });
                     await newInventory.populate('product')
-                    await session.commitTransaction();
                     await session.endSession()
                     getTitle.push(title);
                     getSku.push(sku)
@@ -144,7 +143,6 @@ router.post('/excel', uploadExcel.single('file')
                         data: newInventory
                     })
                 } catch (error) {
-                    await session.abortTransaction();
                     await session.endSession()
                     result.push({
                         success: false,

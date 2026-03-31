@@ -64,11 +64,9 @@ router.post('/', async (req, res) => {
         })
         await newInventory.save({ session });
         await newInventory.populate('product')
-        await session.commitTransaction();
         await session.endSession()
         res.send(newInventory)
     } catch (error) {
-        await session.abortTransaction();
         await session.endSession()
         res.status(404).send(error.message)
     }

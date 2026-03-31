@@ -2,7 +2,7 @@ var express = require("express");
 var router = express.Router();
 let userController = require('../controllers/users')
 let { RegisterValidator, validationResult, ChangPasswordValidator } = require('../utils/validatorHandler')
-let { CheckLogin } = require('../utils/authHandler')
+let { CheckLogin, SECRET_KEY } = require('../utils/authHandler')
 let jwt = require('jsonwebtoken')
 let bcrypt = require('bcrypt')
 let fs = require('fs')
@@ -14,25 +14,19 @@ let cartSchema = require('../schemas/carts')
 
 
 router.post('/register', RegisterValidator, validationResult, async function (req, res, next) {
-    let session = await mongoose.startSession();
-    session.startTransaction()
     try {
         let newItem = await userController.CreateAnUser(
             req.body.username, req.body.password, req.body.email,
-            "69af870aaa71c433fa8dda8e", session
+            "69af870aaa71c433fa8dda8e"
         )
         let newCart = new cartSchema({
             user: newItem._id
         })
-        await newCart.save({ session });
+        await newCart.save();
         await newCart.populate('user');
-        await session.commitTransaction()
-        await session.endSession()
         res.send(newCart);
 
     } catch (err) {
-        await session.abortTransaction()
-        await session.endSession()
         res.status(400).send({ message: err.message });
     }
 })
@@ -55,7 +49,7 @@ router.post('/login', async function (req, res, next) {
         }
         let token = jwt.sign({
             id: result._id
-        }, 'secretKey', {
+        }, SECRET_KEY, {
             expiresIn: '1d'
         })
         res.cookie("LOGIN_NNPTUD_S3", token, {

@@ -1,7 +1,9 @@
 let userController = require('../controllers/users')
 let jwt = require('jsonwebtoken')
 let fs = require('fs')
+const SECRET_KEY = process.env.SECRET_KEY || 'secretKey';
 module.exports = {
+    SECRET_KEY,
     CheckLogin: async function (req, res, next) {
         let key = req.headers.authorization;
         if (!key) {
@@ -16,7 +18,7 @@ module.exports = {
 
         try {
 
-            let result = jwt.verify(key, 'secretKey')
+            let result = jwt.verify(key, SECRET_KEY)
             if (result.exp * 1000 < Date.now()) {
                 res.status(404).send("ban chua dang nhap")
                 return; s
